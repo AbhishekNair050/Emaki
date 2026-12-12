@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parse, print } from '@emaki/format';
+import { ENGINE_VERSION, parse, print } from '@emaki/format';
 import { compileGame } from '@emaki/format/files';
 import { newGame, titleFromFolder } from '../src/new.ts';
 
@@ -14,6 +14,7 @@ describe('emaki new', () => {
     const r = compileGame(dir);
     expect(r.diagnostics).toEqual([]);
     expect(r.story!.meta.title).toBe('My First Game');
+    expect(r.story!.meta.emaki).toBe(ENGINE_VERSION);
     const src = readFileSync(join(dir, 'story.vn'), 'utf8');
     expect(print(parse(src).program)).toBe(src);
     expect(existsSync(join(dir, 'assets', 'sprites'))).toBe(true);

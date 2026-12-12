@@ -306,6 +306,7 @@ label start:
     const compiled = compileGame(dest);
     expect(compiled.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
     expect(compiled.story?.meta.title).toBe('Tiny');
+    expect(compiled.story?.meta.emaki).toMatch(/^\d+\.\d+\.\d+$/);
     const vn = readFileSync(join(dest, 'scripts', 'script.vn'), 'utf8');
     expect(vn).toContain('  eileen happy: "Hello."');
     expect(vn).toContain('  eileen: "No such picture: the line stays, without it."');

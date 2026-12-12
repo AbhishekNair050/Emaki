@@ -9,6 +9,7 @@
  * the game's transforms where they are plain enough (`xalign`, `xpos`, `xcenter`, `zoom`, transforms that call
  * other transforms with numbers).
  */
+import { ENGINE_VERSION } from '@emaki/format';
 import type { RpyLine } from './lines.ts';
 import { flatten } from './lines.ts';
 import {
@@ -1061,6 +1062,7 @@ export function convertRenpy(files: RpyFile[], assets: Assets): Converted {
   // Ren'Py shows narration upright.
   head.push('narration: plain');
   head.push(`canvas: ${screen[0]}x${screen[1]}`);
+  head.push(`emaki: ${ENGINE_VERSION}`);
   head.push('---', '', '# Imported from Ren\'Py: see import-report.md for what was left out.', '');
   const decl: string[] = [];
   for (const c of characters.values()) decl.push(`define ${c.id} ${quote(c.name)}${c.color ? ` color=${c.color}` : ''}`);

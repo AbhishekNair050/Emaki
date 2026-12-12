@@ -8,13 +8,14 @@
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
-import { splitComment } from '@emaki/format';
+import { ENGINE_VERSION, splitComment } from '@emaki/format';
 
 /** The starter story. `title` goes in the header. */
 export function starterStory(title: string): string {
   return `---
 title: ${splitComment(title).comment || title.startsWith('"') ? JSON.stringify(title) : title}
 start: start
+emaki: ${ENGINE_VERSION}
 ---
 
 # Your story. Play it with the dev server or the editor (see the README),

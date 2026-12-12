@@ -17,7 +17,7 @@ describe('project info', () => {
 
   it('sums up the demo: its scenes, endings, problems and title picture', () => {
     const info = projectInfo(demo);
-    expect(info).toMatchObject({ files: 1, scenes: 8, endings: 3, choices: 7, errors: 0, warnings: 0, firstProblem: null, picture: 'bg/cliff_road_dusk.svg' });
+    expect(info).toMatchObject({ files: 1, scenes: 8, endings: 3, choices: 7, errors: 0, warnings: 0, firstProblem: null, picture: 'bg/cliff_road_dusk.svg', engine: '0.1.0' });
     expect(info.words).toBeGreaterThan(500);
   });
 

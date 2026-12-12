@@ -8,6 +8,7 @@ import { createServer, type ViteDevServer } from 'vite';
 import { DEFAULT_PROJECTS_DIR, Projects, projectPath } from './projects.ts';
 import { openOnDesktop, Sessions, type SessionKind } from './serve.ts';
 import { assetFile, PICTURE_TYPES, storySignature, type ProjectInfo } from './project-info.ts';
+import { ENGINE_VERSION } from '@emaki/format';
 import { TARGETS, type Target } from './export.ts';
 import { findTools, missingTool, parseCompression, readCompression, writeCompression, type Estimate } from './compress.ts';
 
@@ -126,7 +127,7 @@ export async function startLauncher(opts: { port?: number; stateFile?: string; o
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
     const route = url.pathname;
     if (req.method === 'GET' && route === '/__launcher/state') {
-      return send(res, 200, { projects: projects.list(), sessions: sessions.list(), jobs, defaultDirectory: DEFAULT_PROJECTS_DIR, home: homedir(), platform: process.platform });
+      return send(res, 200, { projects: projects.list(), sessions: sessions.list(), jobs, defaultDirectory: DEFAULT_PROJECTS_DIR, home: homedir(), platform: process.platform, engine: ENGINE_VERSION });
     }
     if (req.method === 'GET' && route === '/__launcher/info') {
       const path = url.searchParams.get('path') ?? '';

@@ -5,7 +5,7 @@ import type { Compression, Estimate } from '../src/compress.ts';
 import type { ImportResult } from '../src/renpy/import.ts';
 
 interface Job { id: number; path: string; target: string; status: 'running' | 'done' | 'failed'; log: string; output: string }
-interface State { projects: Project[]; sessions: Session[]; jobs: Job[]; defaultDirectory: string; home: string; platform: string }
+interface State { projects: Project[]; sessions: Session[]; jobs: Job[]; defaultDirectory: string; home: string; platform: string; engine: string }
 interface Folders { path: string; parent: string | null; folders: string[]; game: boolean; roots: string[] }
 interface InfoState { working: boolean; info: ProjectInfo | null; error: string | null }
 /** Present when the launcher runs inside Emaki Studio (packages/studio): the system's folder picker. */
@@ -15,7 +15,7 @@ if (studio) document.getElementById('running-hint')!.textContent = 'The editor a
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id)! as T;
 const button = (id: string) => $<HTMLButtonElement>(id);
 const input = (id: string) => $<HTMLInputElement>(id);
-let state: State = { projects: [], sessions: [], jobs: [], defaultDirectory: '', home: '', platform: '' };
+let state: State = { projects: [], sessions: [], jobs: [], defaultDirectory: '', home: '', platform: '', engine: '' };
 let selected = stored('emaki-launcher:selected', null, '');
 let mode: 'create' | 'open' | 'import' = 'create';
 let folderEdited = false;
@@ -173,6 +173,9 @@ function render(): void {
     $('project-path').textContent = project.path;
     $('missing-project').hidden = project.available;
     $('last-opened').textContent = `Last opened ${new Date(project.lastOpened).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`;
+    const made = infoState?.info?.engine;
+    $('engine-version').textContent = !infoState?.info ? '' : made ? `Made with Emaki ${made}` : 'Emaki version not recorded';
+    $('engine-version').title = made || !state.engine ? '' : `Add “emaki: ${state.engine}” to the header of story.vn to record it.`;
     document.title = `${project.title} · Emaki`;
     renderPicture(project, infoState);
     renderStats(project, infoState);

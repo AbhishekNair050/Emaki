@@ -1,6 +1,7 @@
 ---
 title: Plugin Demo
 start: start
+emaki: 0.1.0
 ---
 
 # A small game using three example plugins (see docs/plugins.md):

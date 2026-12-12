@@ -9,7 +9,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, normalize, resolve, sep } from 'node:path';
 import type { Plugin } from 'vite';
 import {
-  buildGraph, compileTranslation, createCompileCache, localizedAssets, localizablePaths, packStory, parseCatalog,
+  buildGraph, compileTranslation, ENGINE_VERSION, createCompileCache, localizedAssets, localizablePaths, packStory, parseCatalog,
   type CompiledStory, type CompiledTranslation, type Diagnostic, type SourceString, type StoryGraph,
 } from '@emaki/format';
 import { compileGame, readPlugins, storyParts, where } from '@emaki/format/files';
@@ -68,6 +68,8 @@ export function loadTranslations(
 
 /** What the player loads: the story and everything that goes with it (see virtual.d.ts). */
 export interface GameData {
+  /** The Emaki that built it (D-075). */
+  engine: string;
   /** Packed (docs/story-format.md); null when the story has errors. */
   story: CompiledStory | null;
   translations: CompiledTranslation[];
@@ -110,6 +112,7 @@ export function emakiGame(gameDir: string): Plugin {
     const translations = r.story ? loadTranslations(gameDir, r.strings, report, r.story) : [];
     const lines = (t: string) => t.replace(/\r\n?/g, '\n').split('\n');
     return {
+      engine: ENGINE_VERSION,
       story: r.story ? packStory(r.story) : null,
       translations,
       diagnostics: r.diagnostics,

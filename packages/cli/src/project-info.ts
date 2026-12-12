@@ -24,6 +24,8 @@ export interface ProjectInfo {
   firstProblem: string | null;
   /** The picture that stands for the game, relative to its assets folder: its title image, else its first scene's. */
   picture: string | null;
+  /** The Emaki the game says it's made with (header `emaki:`), null when it doesn't say. */
+  engine: string | null;
   /** When it was worked out (ms since 1970). */
   at: number;
 }
@@ -68,6 +70,7 @@ export function projectInfo(dir: string): ProjectInfo {
     warnings: r.diagnostics.length - errors.length,
     firstProblem: first ? `${first.file ?? MAIN_FILE}:${first.line} ${first.message}` : null,
     picture: pictureOf(dir, program),
+    engine: new Map(program.meta).get('emaki')?.trim() || null,
     at: Date.now(),
   };
 }
