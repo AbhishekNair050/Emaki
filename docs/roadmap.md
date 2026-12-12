@@ -28,7 +28,7 @@ Writers can install Studio on Windows x64 without setting up Node or Git (D-068)
 - [ ] Signed installers and automatic updates
 - [ ] Starter templates in New project
 - [ ] A check for what Android and iOS exports need (SDK, Java 21, a Mac for iOS) before an export starts, rather than partway through it
-- [ ] Recording the engine version in each game
+- [x] Recording the engine version in each game (D-075)
 
 ## Next: the rest of the Ren'Py importer
 

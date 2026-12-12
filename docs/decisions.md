@@ -6,7 +6,7 @@ An entry is in effect unless it's marked *provisional* (expect to revisit), *sup
 
 | Area | Entries |
 |---|---|
-| Project | 001 name, 002 license, 003 TypeScript, 004 no build step, 035 features come from real games |
+| Project | 001 name, 002 license, 003 TypeScript, 004 no build step, 035 features come from real games, 075 engine version in each game |
 | Script language | 006 syntax, 007 expressions, 008 line ids, 011 sprite attributes, 012 and 057 comments, 015 trivia, 016 styling, 034 multiple files, 048 furigana |
 | Format and runtime | 005 compiled format, 009 headless VM, 019 preloading, 021 line previews, 059 packed files, 060 game.json, 061 loading in parts |
 | Player | 010 DOM renderer, 017 settings, 018 stage layout, 022 fonts, 023 audio, 024 reduced motion, 032 skip, 036 NVL, 038 camera, 039 layered characters, 040 voices, 041 loops, 042 side images, 044 moves, 045 movies, 046 endless moves, 047 tones, 062 free layers, 063 Esc and right-click, 069 orientation |
@@ -589,3 +589,13 @@ Ren'Py names a translated line by a hash of its own compiled code, which only Re
 Ren'Py languages are names (`french`, `schinese`), while Emaki's are codes, so common names map to codes (`fr`, `zh-Hans`) and a folder already named like a code (`pt_BR`) is used as it is. Any other language is reported and left out, because a guessed code would choose the wrong language for players. A translation the game can't show (a `[variable]` the original doesn't use, broken markup) stays in the catalog marked for review. A translator's work is never dropped, and the report lists it. Blocks with no line (`pass`), `translate python` and `translate style` aren't converted, since Emaki has no per-language code or styles.
 
 We checked it on the same 20,000-line game with a generated French translation of all 11,000 lines: every line found its translation, and still did with every place shifted three lines, as if the script had moved since.
+
+## D-075: Each game records the Emaki it's made with
+
+Once Emaki is public, games will outlive the version they were written with. A game opened with an older Emaki than it needs fails with errors about syntax the writer knows is right, and a later release that changes behaviour has no way to tell which games expect the old behaviour. Both need the game to say which Emaki it's for.
+
+The header gets `emaki: 0.1.0`. It sits beside `title:` and `version:` (the game's own version) because the header is already where a game describes itself, it's visible to the writer, and it travels with the story file rather than in a side file that might be left behind. `emaki new` and the Ren'Py importer write the current version, and the sample games carry it. A game made with a newer Emaki than the one opening it gets a warning that names both versions, so errors that follow make sense. An unreadable version gets a warning too. A game without the key is fine and gets no warning, since every game made before this has none. The launcher shows the version under each project and says how to record it when it's missing. Nothing writes the key into an existing game by itself.
+
+Builds also record the Emaki that built them, as `engine` in game.json, so a bug report about an exported game can say which engine it ran on.
+
+The version comes from one constant, `ENGINE_VERSION` in `@emaki/format`, which a test keeps equal to the engine packages' versions (Studio and the VS Code extension are released on their own). Pre-1.0, any newer minor version can change things, so the check compares the whole version. Migrating games written for an older Emaki is for when the first change needs it: the version is recorded now so that it can be done then.

@@ -66,6 +66,7 @@ By contributing you agree that your contributions follow the applicable project 
   (`erasableSyntaxOnly`). Import with explicit `.ts` extensions. Packages have no build step.
 - `format` must stay dependency-free and DOM-free. `runtime` must stay DOM-free.
 - The compiled format is a public contract. Changing it means bumping `FORMAT_VERSION` and logging a decision.
+- The engine packages share one version, `ENGINE_VERSION` in `packages/format/src/version.ts` (D-075). When releasing, change it and every engine package's `version` together; a test checks they match.
 - The parser never throws on user input. It records a Diagnostic (line + code + friendly message) and continues.
   Error messages are written for writers, not programmers, and should suggest the fix.
 - Every runtime feature gets a test in `packages/runtime/test`. Every syntax feature gets a parser test

@@ -40,6 +40,7 @@ label arrival:
 Between `---` lines at the very top: `key: value` pairs.
 - `title`, `author`: shown on the title screen.
 - `start`: the label the story begins at (default: `start`, else the first label).
+- `emaki`: the version of Emaki the game is made with (`emaki: 0.1.0`). New and imported games get it. An Emaki older than that warns that parts of the game may not work.
 - `title_image`, `title_music`, `title_logo`, `title_layout`, `title_buttons`: the title screen's look. A label named `title` replaces the title screen with a scene of your own. See [Theming](theming.md).
 - `voice`: where each line's voice file is, for a fully voiced game: `voice/{id}.ogg` (see [Voiced games](#voiced-games)).
 - `nvl`: `on` to start the story in full-screen text (see [NVL mode](#full-screen-text-nvl-mode)).

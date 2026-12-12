@@ -41,6 +41,7 @@ The first public version. Everything below is new.
 - The VS Code extension: highlighting, errors as you type, completion, go to definition, references, hover, outline, formatting, and play from the cursor's line.
 - The dev server with live reload at the same line, a story map for jumping anywhere and testing routes, and previews from any line with chosen variables.
 - The CLI: `new`, `check`, `fmt`, `graph`, `build`, `strings`, `voices`, `export`.
+- Games record the Emaki they're made with (D-075): `emaki: 0.1.0` in the header, written by `emaki new` and the Ren'Py importer and shown in the launcher. Opening a game made with a newer Emaki warns about it, and builds record their engine version in `game.json`.
 - Exporting a game while its editor or player is open works on Windows: the dev servers no longer watch the `export` folder, which kept it open so the next export couldn't replace it.
 - The editor, dev server and launcher listen only on this computer and refuse requests from other sites, including through DNS rebinding (requests are only answered for localhost or an IP address; Vite's `server.allowedHosts` adds names).
 - The editor's game pane keeps the game's own shape however narrow it gets; **Phone** previews it in a phone's screen, upright or, for landscape games, sideways.
