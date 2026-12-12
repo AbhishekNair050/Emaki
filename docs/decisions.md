@@ -11,7 +11,7 @@ An entry is in effect unless it's marked *provisional* (expect to revisit), *sup
 | Format and runtime | 005 compiled format, 009 headless VM, 019 preloading, 021 line previews, 059 packed files, 060 game.json, 061 loading in parts |
 | Player | 010 DOM renderer, 017 settings, 018 stage layout, 022 fonts, 023 audio, 024 reduced motion, 032 skip, 036 NVL, 038 camera, 039 layered characters, 040 voices, 041 loops, 042 side images, 044 moves, 045 movies, 046 endless moves, 047 tones, 062 free layers, 063 Esc and right-click, 069 orientation |
 | Screens and extras | 033 title screen, 037 extras, 049 screens, 050 data screens, 051 story screens, 052 text box, 053 picture states, 054 history and confirm, 056 replay and music room |
-| Translation | 028 catalogs, 043 translated pictures |
+| Translation | 028 catalogs, 043 translated pictures, 074 Ren'Py translations |
 | Editor and tools | 013 story map, 014 flowchart layout, 020 language module, 025 editor, 026 visual edits, 027 dropped assets, 064 launcher, 065 workspaces, 068 Studio, 072 Ren'Py import |
 | Plugins | 055 plugins, 058 functions, 066 variables, storage and types |
 | Shipping | 029 Electron, 030 Steam, 031 phones, 067 WebView2, 070 and 071 compression |
@@ -579,3 +579,13 @@ We checked it on a 20,000-line Ren'Py game (35 scripts, 283 labels, about 800 co
 We chose the Mozilla Public License 2.0 so that a distributor of a commercial fork must make the source of the covered engine files, including its changes, available to recipients under the MPL. This file-level protection keeps improvements to Emaki available to the people who receive the fork. Developers can still sell games royalty-free and license their own separate scripts, art, audio, and independently written files on their own terms. See the [license](../LICENSE), sections 3.1 through 3.3.
 
 All engine packages use MPL 2.0. Original game samples under `games/` and starter content emitted by `emaki new` use MIT so developers can reuse scripts, styles, and art in commercial games while retaining the sample notice. Separately credited assets and copies of engine files retain their respective licenses.
+
+## D-074: Ren'Py translations come along with the import
+
+A Ren'Py game that's already translated shouldn't lose its translations on the way in. `emaki import renpy` now turns each language in `game/tl/` into a catalog in `lang/` (D-028), so the imported game offers the same languages.
+
+Ren'Py names a translated line by a hash of its own compiled code, which only Ren'Py can work out. But `renpy translate` writes each block with the place of its line (`# game/script.rpy:12`) and the original words (`# e "Hello."`), and those are enough. The importer remembers which Ren'Py line every Emaki line came from, and where the import's own repairs move lines. A block goes to the line at its place when the words agree. When they don't, because the script was edited after the translation was made, it goes to the nearest unused line with the same words. A line made with `extend` gets its parts joined the same way the original was. Menu choices, character names, the title and other strings come from `translate <language> strings:` pairs, matched by their text, and the player's own buttons pick up a translation when the words are the same ("Start", "Save"). Files under `tl/<language>/` replace the game's own in that language, which Emaki does with `name.<code>.ext` (D-043).
+
+Ren'Py languages are names (`french`, `schinese`), while Emaki's are codes, so common names map to codes (`fr`, `zh-Hans`) and a folder already named like a code (`pt_BR`) is used as it is. Any other language is reported and left out, because a guessed code would choose the wrong language for players. A translation the game can't show (a `[variable]` the original doesn't use, broken markup) stays in the catalog marked for review. A translator's work is never dropped, and the report lists it. Blocks with no line (`pass`), `translate python` and `translate style` aren't converted, since Emaki has no per-language code or styles.
+
+We checked it on the same 20,000-line game with a generated French translation of all 11,000 lines: every line found its translation, and still did with every place shifted three lines, as if the script had moved since.

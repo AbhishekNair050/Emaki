@@ -24,6 +24,7 @@ my-emaki-game/
   scripts/chapter1.vn
   assets/             the game's files, as they were in game/
   assets/imported/    pictures made from Ren'Py composites
+  lang/fr.po          a translation for each language in game/tl/
   import-report.md    what was left out or changed, by file and line
 ```
 
@@ -55,6 +56,14 @@ The game is compiled at the end of the import. A line that still doesn't compile
 
 **Positions.** Ren'Py draws a game on a fixed screen (`gui.init(1280, 720)`, which becomes the header's `canvas:`), and pictures at their own size. So shown pictures become [free layers](script-syntax.md#free-layers) placed the same way: `at left` is `at 0% 100% anchor 0% 100%`, and a game's own transforms are read for where they leave a picture (`xalign`, `xpos`, `xcenter`, `yalign`, `ypos`, anchors, `zoom`), including transforms that call other transforms with numbers, like `transform third: slot(426)`. How a transform moves a picture (the easing, `on show` fades) isn't kept, only where it ends up.
 
+## Translations
+
+Each language in `game/tl/` becomes a translation file in `lang/` (see [Translations](script-syntax.md#translations)), so the new game has the same languages. Lines of dialogue are matched by the place and the original words that `renpy translate` writes above each block. A translation made before the script was edited still finds its line by its words. Menu choices, character names, the title and the game's other strings come from `translate ... strings:`, and pictures or other files under `tl/<language>/` become that language's version of the game's file (`images/sign.png` → `images/sign.fr.png`).
+
+Common language names become language codes (`french` → `fr`, `schinese` → `zh-Hans`, `pt_BR` → `pt-BR`). For any other folder name the report says so, and you can rename the folder to its code and import again. A translation that uses a variable the original line doesn't, or has broken text tags, is kept in the file marked for review, and the report lists it. Lines a language leaves out (`pass`), `translate python` and `translate style` blocks aren't converted.
+
+After the import, `npm run emaki -- strings story.vn` shows how much of each language is done.
+
 ## What doesn't
 
 These are listed in `import-report.md` with their file and line:
@@ -63,7 +72,7 @@ These are listed in `import-report.md` with their file and line:
 - **Screens and styles**: Ren'Py's screen language and `style` blocks. Emaki has its own [screens](theming.md); the game starts with Emaki's built-in title, menus and text box until you make yours.
 - **ATL**: animations, and `show ... :` blocks. Images and transforms keep their first picture and their final place.
 - **Text input** (`renpy.input`), so a name the player would type keeps its starting value. Set it in `story.vn`.
-- Translations in `game/tl/`, `while` loops, `jump expression`, `call screen`, `show screen`, `show expression`, `show text`, `show layer`, label parameters, menus with `set`, and click-to-wait `pause`.
+- `while` loops, `jump expression`, `call screen`, `show screen`, `show expression`, `show text`, `show layer`, label parameters, menus with `set`, and click-to-wait `pause`.
 - Things counted rather than listed (the report's last table): `window show`/`hide`, `what_prefix`/`what_suffix`, `ctc`, `behind`, `onlayer`, sound options like `<loop 4.5>`, text tags such as `{size}` and `{font}`.
 
 Composite pictures are written as PNG. To ship them smaller, turn on picture compression when you export (see [making the export smaller](exporting.md#making-the-export-smaller)).

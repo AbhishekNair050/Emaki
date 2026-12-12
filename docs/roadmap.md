@@ -32,9 +32,9 @@ Writers can install Studio on Windows x64 without setting up Node or Git (D-068)
 
 ## Next: the rest of the Ren'Py importer
 
-`emaki import renpy` handles scripts and pictures today (D-072). Two pieces are left:
+`emaki import renpy` handles scripts, pictures (D-072) and translations (D-074) today. One piece is left:
 
-- [ ] Ren'Py translations (`game/tl/`) converted to `lang/*.po`
+- [x] Ren'Py translations (`game/tl/`) converted to `lang/*.po`
 - [ ] Ren'Py screens converted to Emaki `screen` blocks, where they're simple enough. Anything that relies on Python stays as a comment, the way the script importer does it now.
 
 ## Later
