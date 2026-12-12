@@ -241,7 +241,7 @@ async function importCommand(): Promise<never> {
     console.log(`
 ✓ Imported ${r.scripts} scripts (${r.lines.toLocaleString()} lines, ${r.labels} labels) into ${r.dest}
   ${r.copied} files copied into assets/${r.made ? `, ${r.made} pictures made from Ren'Py composites` : ''}
-  ${r.issues + r.fixed ? `${r.issues} lines left out or changed and ${r.fixed} commented out because they didn't compile: see ${r.report}` : 'Nothing left out.'}
+  ${r.languages.length ? `Translations: ${r.languages.map((l) => l.file ? `${l.code} (${l.translated}/${l.lines} lines)` : l.files ? `${l.code} (files only)` : `${l.name} (not imported)`).join(', ')}\n  ` : ''}${r.issues + r.fixed ? `${r.issues} lines left out or changed and ${r.fixed} commented out because they didn't compile: see ${r.report}` : 'Nothing left out.'}
 Open it in the launcher, or: emaki play "${r.dest}"`);
     process.exit(0);
   } catch (e) {

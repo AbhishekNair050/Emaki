@@ -2,14 +2,18 @@
  * `emaki import renpy <Ren'Py project> <new folder>`: a Ren'Py project (its .rpy scripts and files) as a new Emaki
  * game. The scripts are converted (convert.ts), the game's files copied into assets/, pictures Ren'Py composed from
  * parts made into single files, and the result compiled: a line that still doesn't compile is commented out, so the
- * game always opens, and import-report.md lists everything left out.
+ * game always opens, and import-report.md lists everything left out. Translations in game/tl/ become lang/ catalogs
+ * (translate.ts).
  */
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
+import { localizedPath, writePo } from '@emaki/format';
 import { compileGame, where } from '@emaki/format/files';
+import { uiSourceStrings } from '@emaki/player-web/ui-strings';
 import { parseRpy } from './lines.ts';
-import { convertRenpy, type Converted, type ImageDecl, type Issue } from './convert.ts';
+import { convertRenpy, type Converted, type ImageDecl, type Issue, type SayOrigin } from './convert.ts';
+import { languageCode, readTranslations, translationCatalog } from './translate.ts';
 
 /** Never copied into the Emaki game: Ren'Py's scripts, compiled scripts, archives and caches. */
 const SKIP_FILES = /\.(rpy|rpyc|rpym|rpymc|rpyb|rpa|bak|pyc|pyo)$/i;
@@ -27,6 +31,23 @@ export interface ImportResult {
   issues: number;
   fixed: number;
   report: string;
+  /** Ren'Py translations made into lang/ catalogs. */
+  languages: Language[];
+}
+
+export interface Language {
+  /** Ren'Py's name for it (french) and the code it got (fr), null when there was no telling. */
+  name: string;
+  code: string | null;
+  /** The catalog, relative to the game (lang/fr.po). */
+  file: string | null;
+  lines: number;
+  translated: number;
+  /** Choices, names and other strings translated. */
+  strings: number;
+  /** Pictures and other files made again for the language. */
+  files: number;
+  issues: Issue[];
 }
 
 /** The project's game/ folder: the folder given, or its game/ subfolder. */
@@ -92,13 +113,60 @@ export async function importRenpy(src: string, destArg: string, opts: { title?: 
   }
 
   log('Checking the imported story…');
-  const fixes = repair(dest);
-  const report = writeReport(dest, game, c, fixes);
+  const says = c.says.map((s) => ({ ...s }));
+  const fixes = repair(dest, (file, at) => { for (const s of says) if (s.vn === file && s.line - 1 >= at) s.line++; });
+  const languages = translations(game, dest, scripts, says, exists, spell, log);
+  const report = writeReport(dest, game, c, fixes, languages);
   const labels = Object.values(c.files).reduce((n, t) => n + (t.match(/^label /gm)?.length ?? 0), 0);
   return {
     dest, scripts: scripts.length, labels, lines: parsed.reduce((n, f) => n + countLines(f.lines), 0),
-    copied: files.size, made: made.length, issues: c.issues.length, fixed: fixes.length, report,
+    copied: files.size, made: made.length, issues: c.issues.length, fixed: fixes.length, report, languages,
   };
+}
+
+/** Ren'Py's translations (tl/<language>/, and translate blocks anywhere) as lang/<code>.po, with the files they replace. */
+function translations(game: string, dest: string, scripts: string[], says: SayOrigin[], exists: (rel: string) => boolean,
+  spell: (rel: string) => string, log: (m: string) => void): Language[] {
+  const tlDir = join(game, 'tl');
+  const tlFiles = existsSync(tlDir) ? walk(game, tlDir) : [];
+  const langs = readTranslations([...tlFiles.filter((f) => /\.rpym?$/i.test(f)), ...scripts].map((file) => ({ file, abs: join(game, ...file.split('/')) })));
+  const replaced = new Map<string, string[]>(); // language → files under tl/<language>/
+  for (const f of tlFiles) {
+    const [, name, ...rest] = f.split('/');
+    if (!name || !rest.length || SKIP_FILES.test(f) || name === 'None') continue;
+    replaced.set(name, [...(replaced.get(name) ?? []), rest.join('/')]);
+  }
+  const names = [...new Set([...langs.keys(), ...replaced.keys()])].sort();
+  if (!names.length) return [];
+  log(`Converting ${names.length === 1 ? 'a translation' : `${names.length} translations`}…`);
+  const r = compileGame(dest);
+  const all = [...r.strings, ...uiSourceStrings()];
+  const title = r.story?.meta.title ?? '';
+  const done = new Set<string>();
+  const out: Language[] = [];
+  for (const name of names) {
+    const code = languageCode(name);
+    const lang: Language = { name, code, file: null, lines: 0, translated: 0, strings: 0, files: 0, issues: [] };
+    out.push(lang);
+    if (!code || done.has(code)) continue;
+    done.add(code);
+    const tl = langs.get(name);
+    if (tl) {
+      const t = translationCatalog(tl, code, says, all);
+      lang.file = `lang/${code}.po`;
+      mkdirSync(join(dest, 'lang'), { recursive: true });
+      writeFileSync(join(dest, lang.file), writePo(t.catalog, title));
+      Object.assign(lang, { lines: t.lines, translated: t.translated, strings: t.strings, issues: t.issues });
+    }
+    for (const rel of replaced.get(name) ?? []) {
+      if (!exists(rel)) { lang.issues.push({ file: `tl/${name}/${rel}`, line: 0, text: rel, why: 'a translated file with no original of that name' }); continue; }
+      const to = join(dest, 'assets', ...localizedPath(spell(rel), code).split('/'));
+      mkdirSync(dirname(to), { recursive: true });
+      copyFileSync(join(tlDir, name, ...rel.split('/')), to);
+      lang.files++;
+    }
+  }
+  return out;
 }
 
 const countLines = (lines: { block: unknown[] }[]): number => lines.reduce((n, l) => n + 1 + countLines(l.block as { block: unknown[] }[]), 0);
@@ -141,7 +209,7 @@ interface Fix { file: string; line: number; text: string; message: string }
  * Compile the imported game and comment out each line that doesn't compile (a block with its lines), until it does.
  * A line whose only problem is a character's expression keeps its words and loses the expression.
  */
-function repair(dest: string): Fix[] {
+function repair(dest: string, inserted: (file: string, at: number) => void = () => {}): Fix[] {
   const fixes: Fix[] = [];
   for (let round = 0; round < 25; round++) {
     const r = compileGame(dest);
@@ -175,7 +243,10 @@ function repair(dest: string): Fix[] {
         const prevIndent = prev ? /^\s*/.exec(prev)![0].length : -1;
         const nextReal = lines.slice(end).find((x) => x.trim() && !x.trim().startsWith('#'));
         const nextIndent = nextReal ? /^\s*/.exec(nextReal)![0].length : -1;
-        if (prev?.trimEnd().endsWith(':') && prevIndent < indent && nextIndent < indent) lines.splice(end, 0, `${' '.repeat(indent)}wait 0`);
+        if (prev?.trimEnd().endsWith(':') && prevIndent < indent && nextIndent < indent) {
+          lines.splice(end, 0, `${' '.repeat(indent)}wait 0`);
+          inserted(f, end);
+        }
         fixes.push({ file: f, line: e.line, text: line.trim(), message: e.message });
         changed = true;
       }
@@ -186,7 +257,7 @@ function repair(dest: string): Fix[] {
   return fixes;
 }
 
-function writeReport(dest: string, game: string, c: Converted, fixes: Fix[]): string {
+function writeReport(dest: string, game: string, c: Converted, fixes: Fix[], languages: Language[]): string {
   const out: string[] = [];
   out.push(`# Imported from Ren'Py`, '', `From \`${game}\`. Each script is in \`scripts/\`, next to \`story.vn\` (the header and every character, picture, sound and variable); the game's files are in \`assets/\` as they were.`, '');
   out.push(`Lines the importer couldn't convert are kept as \`# renpy:\` comments where they were, so the story around them still runs. Look for them with your editor's search.`, '');
@@ -212,6 +283,29 @@ function writeReport(dest: string, game: string, c: Converted, fixes: Fix[]): st
     for (const f of fixes.slice(0, 200)) out.push(`- \`${where({ line: f.line, ...(f.file !== 'story.vn' ? { file: f.file } : {}) })}\` ${f.message}: \`${f.text.length > 100 ? f.text.slice(0, 97) + '…' : f.text}\``);
     if (fixes.length > 200) out.push(`- …and ${fixes.length - 200} more`);
     out.push('');
+  }
+  if (languages.length) {
+    out.push('## Translations', '');
+    for (const l of languages) {
+      if (!l.code) { out.push(`- **${l.name}**: not imported, because there's no telling which language code it is. Rename the folder \`tl/${l.name}\` to a code (\`fr\`, \`pt_BR\`) and import again.`); continue; }
+      if (!l.file && !l.files) { out.push(`- **${l.name}**: not imported, because another folder is the same language (${l.code}).`); continue; }
+      const what = [
+        l.file ? `${l.translated} of ${l.lines} lines and ${l.strings} other strings in \`${l.file}\`` : '',
+        l.files ? `${l.files} ${l.files === 1 ? 'file' : 'files'} made again for it` : '',
+      ].filter(Boolean).join(', ');
+      out.push(`- **${l.name}** (${l.code}): ${what}.`);
+    }
+    out.push('', 'A translation follows its line by an id made from the line\'s words. After editing a line, run `emaki strings` with the language: it offers the old translation back, marked for review.', '');
+    for (const l of languages) {
+      const byWhy = new Map<string, Issue[]>();
+      for (const i of l.issues) byWhy.set(i.why, [...(byWhy.get(i.why) ?? []), i]);
+      for (const [why, list] of byWhy) {
+        out.push(`### ${l.name}: ${why} (${list.length})`, '');
+        for (const i of list.slice(0, 40)) out.push(`- \`${i.file}${i.line ? `:${i.line}` : ''}\` \`${i.text.length > 120 ? i.text.slice(0, 117) + '…' : i.text}\``);
+        if (list.length > 40) out.push(`- …and ${list.length - 40} more`);
+        out.push('');
+      }
+    }
   }
   if (!c.canvas) out.push(`The game's screen size wasn't found (\`gui.init\` or \`config.screen_width\`), so 1280x720 is assumed in \`story.vn\`'s \`canvas:\`.`, '');
   const text = out.join('\n');

@@ -3,7 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { afterAll, describe, expect, it } from 'vitest';
+import { compileTranslation, parseCatalog } from '@emaki/format';
 import { compileGame } from '@emaki/format/files';
+import { uiSourceStrings } from '@emaki/player-web/ui-strings';
 import { logicalLines, parseRpy } from '../src/renpy/lines.ts';
 import { convertExpr, convertText, ident } from '../src/renpy/text.ts';
 import { convertRenpy, type Assets } from '../src/renpy/convert.ts';
@@ -322,5 +324,117 @@ label start:
     const full = tempDir();
     writeFileSync(join(full, 'story.vn'), '');
     await expect(importRenpy(src, full)).rejects.toThrow(/already has files/);
+  });
+
+  it('turns tl/ translations into lang/ catalogs, line by line, with translated files', async () => {
+    const dir = tempDir();
+    const game = join(dir, 'game');
+    mkdirSync(join(game, 'images'), { recursive: true });
+    mkdirSync(join(game, 'tl', 'french', 'images'), { recursive: true });
+    mkdirSync(join(game, 'tl', 'klingon'), { recursive: true });
+    const px = (r: number) => sharp({ create: { width: 8, height: 8, channels: 4, background: { r, g: 0, b: 0, alpha: 1 } } }).png().toBuffer();
+    writeFileSync(join(game, 'images', 'room.png'), await px(10));
+    writeFileSync(join(game, 'tl', 'french', 'images', 'room.png'), await px(20));
+    writeFileSync(join(game, 'tl', 'french', 'images', 'nowhere.png'), await px(30));
+    writeFileSync(join(game, 'tl', 'klingon', 'script.rpy'), 'translate klingon strings:\n    old "Stay"\n    new "nuq"\n');
+    writeFileSync(join(game, 'options.rpy'), 'define config.name = _("Tiny")\n');
+    writeFileSync(join(game, 'script.rpy'), `define e = Character(_("Eileen"))
+default player = "Sam"
+label start:
+    if True:
+        show ghost
+    e "Hello, [player]."
+    e "Part one."
+    extend " Part two."
+    menu:
+        "Stay":
+            e "Okay."
+        "Go":
+            "Bye."
+`);
+    writeFileSync(join(game, 'tl', 'french', 'script.rpy'), `# TODO: Translation updated at 2026-12-12 10:00
+
+# game/script.rpy:6
+translate french start_1a2b3c4d:
+
+    # e "Hello, [player]."
+    e "Bonjour, [player]."
+
+# game/script.rpy:7
+translate french start_2b3c4d5e:
+
+    # e "Part one."
+    e "Première partie."
+
+# game/script.rpy:8
+translate french start_3c4d5e6f:
+
+    # extend " Part two."
+    extend " Deuxième partie."
+
+# game/script.rpy:99
+translate french start_moved:
+
+    # e "Okay."
+    e "D'accord."
+
+# game/script.rpy:13
+translate french start_bad:
+
+    # "Bye."
+    "Au revoir, [nom]."
+
+# game/script.rpy:40
+translate french start_gone:
+
+    # e "A line that was cut."
+    e "Une ligne coupée."
+
+translate french strings:
+
+    # game/script.rpy:10
+    old "Stay"
+    new "Rester"
+
+    old "Eileen"
+    new "Eileen (fr)"
+
+    old "Tiny"
+    new "Minuscule"
+
+    old "Start"
+    new "Commencer"
+
+translate french python:
+    gui.text_font = "fr.ttf"
+`);
+    const dest = join(tempDir(), 'tiny');
+    const r = await importRenpy(dir, dest);
+    // `show ghost` doesn't compile, and the empty `if` it leaves gets a `wait 0`: the lines after it move down one.
+    expect(readFileSync(join(dest, 'scripts', 'script.vn'), 'utf8')).toContain('wait 0');
+    expect(r.languages.map((l) => [l.name, l.code, l.file, l.translated, l.lines, l.strings, l.files])).toEqual([
+      ['french', 'fr', 'lang/fr.po', 3, 4, 4, 1],
+      ['klingon', null, null, 0, 0, 0, 0],
+    ]);
+    expect(existsSync(join(dest, 'assets', 'images', 'room.fr.png'))).toBe(true);
+    const compiled = compileGame(dest);
+    const { catalog } = parseCatalog('fr.po', readFileSync(join(dest, 'lang', 'fr.po'), 'utf8'));
+    const t = compileTranslation(catalog, [...compiled.strings, ...uiSourceStrings()]);
+    expect(t.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
+    const said = (text: string) => t.translation.strings[compiled.strings.find((s) => s.text === text)!.id]?.text;
+    expect(said('Hello, {player}.')).toBe('Bonjour, {player}.');
+    expect(said('Part one.[w] Part two.')).toBe('Première partie. Deuxième partie.');
+    expect(said('Okay.')).toBe('D\'accord.');
+    expect(said('Stay')).toBe('Rester');
+    expect(said('Bye.')).toBeUndefined();
+    expect(catalog.entries.find((e) => e.source === 'Bye.')).toMatchObject({ translation: 'Au revoir, {nom}.', status: 'review' });
+    expect(t.translation.names).toEqual({ e: 'Eileen (fr)' });
+    expect(t.translation.meta).toEqual({ title: 'Minuscule' });
+    expect(t.translation.strings['ui.start']?.text).toBe('Commencer');
+    const report = readFileSync(r.report, 'utf8');
+    expect(report).toContain('**french** (fr): 3 of 4 lines and 4 other strings in `lang/fr.po`, 1 file made again for it.');
+    expect(report).toContain('**klingon**: not imported');
+    expect(report).toMatch(/whose original wasn’t found.*\(1\)\n\n- `tl\/french\/script.rpy:34` `A line that was cut.`/);
+    expect(report).toMatch(/with no original of that name \(1\)/);
   });
 });

@@ -554,7 +554,8 @@ $<HTMLFormElement>('project-form').addEventListener('submit', (event) => {
       await refresh(); select(project.path);
       if (imported) {
         const left = imported.issues + imported.fixed;
-        notice(`Imported ${imported.scripts} scripts (${imported.lines.toLocaleString()} lines, ${imported.labels} labels). ${left ? `${left.toLocaleString()} lines were left out or changed: see import-report.md in the project folder.` : 'Nothing was left out.'}`);
+        const langs = imported.languages.filter((l) => l.file || l.files).map((l) => l.code);
+        notice(`Imported ${imported.scripts} scripts (${imported.lines.toLocaleString()} lines, ${imported.labels} labels)${langs.length ? `, with translations: ${langs.join(', ')}` : ''}. ${left ? `${left.toLocaleString()} lines were left out or changed: see import-report.md in the project folder.` : 'Nothing was left out.'}`);
       }
     } catch (err) { showError('project-error', err); }
     finally { submit.disabled = false; $('import-status').hidden = true; }

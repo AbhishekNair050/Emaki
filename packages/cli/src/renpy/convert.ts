@@ -37,6 +37,23 @@ export interface ImageDecl {
 
 export interface Issue { file: string; line: number; text: string; why: string }
 
+/**
+ * Where a line of dialogue came from, so translations (game/tl/) can find it. A Ren'Py `extend` adds a part to the
+ * line before it, so one Emaki line can have several.
+ */
+export interface SayOrigin {
+  /** The Emaki file (scripts/script.vn) and its 1-based line. */
+  vn: string;
+  line: number;
+  /** The Ren'Py file (relative to game/) and the say statement's 1-based line. */
+  rpy: string;
+  rpyLine: number;
+  /** The Ren'Py text, as written. */
+  what: string;
+  /** 0 for the line itself, 1 and on for each `extend`. */
+  part: number;
+}
+
 export interface Assets {
   /** Does this file exist in the Ren'Py game folder (relative to game/)? */
   exists(rel: string): boolean;
@@ -57,6 +74,8 @@ export interface Converted {
   counts: Record<string, number>;
   canvas: [number, number] | null;
   title: string | null;
+  /** Each line of dialogue's Ren'Py source. */
+  says: SayOrigin[];
 }
 
 interface Character { id: string; name: string; color: string | null; nvl: boolean }
@@ -575,6 +594,9 @@ export function convertRenpy(files: RpyFile[], assets: Assets): Converted {
   /** Per label: what's on screen and in which mode, as far as one pass through the lines can tell. */
   interface Flow { shown: Set<string> | null; nvl: boolean; global: string }
   let lastSay = -1;
+  /** This file's says, by index in `out` (the Emaki file is named once it's done). */
+  let fileSays: Omit<SayOrigin, 'vn'>[] = [];
+  const says: SayOrigin[] = [];
 
   const charFor = (who: string, line: number, raw: string): Character | null => {
     if (characters.has(who)) return characters.get(who)!;
@@ -653,6 +675,8 @@ export function convertRenpy(files: RpyFile[], assets: Assets): Converted {
       // Ren'Py adds to the line before, after a click.
       if (lastSay >= 0 && lastSay === out.length - 1) {
         out[lastSay] = `${out[lastSay]!.slice(0, -1)}[w] ${quote(text).slice(1)}`;
+        const part = fileSays.filter((x) => x.line === lastSay + 1).length;
+        fileSays.push({ line: lastSay + 1, rpy: file, rpyLine: l.line, what: what.value, part });
         return true;
       }
       who = null;
@@ -672,6 +696,7 @@ export function convertRenpy(files: RpyFile[], assets: Assets): Converted {
     const attrText = speaker ? attrs.filter((a) => !a.startsWith('-')).map((a) => ident(a)).join(' ') : '';
     emit(depth, speaker ? `${speaker.id}${attrText ? ' ' + attrText : ''}: ${quote(text)}` : quote(text));
     lastSay = out.length - 1;
+    fileSays.push({ line: out.length, rpy: file, rpyLine: l.line, what: what.value, part: 0 });
     return true;
   };
 
@@ -993,6 +1018,7 @@ export function convertRenpy(files: RpyFile[], assets: Assets): Converted {
     file = f.path;
     out.length = 0;
     lastSay = -1;
+    fileSays = [];
     const top = f.lines;
     const labelIdx = top.map((l, i) => (firstWord(l.text) === 'label' ? i : -1)).filter((i) => i >= 0);
     for (let n = 0; n < top.length; n++) {
@@ -1013,7 +1039,7 @@ export function convertRenpy(files: RpyFile[], assets: Assets): Converted {
         if (w === 'init' && /python/.test(l.text)) { issue(l.line, l.text, 'Python blocks aren’t imported'); comment(0, flatten([l])); }
         else if (w === 'transform') count('transforms (only their positions are used)');
       } else if (w === 'python' || w === 'screen' || w === 'style' || w === 'translate' || w === 'testcase') {
-        count(w === 'style' ? 'styles (left out: see theme.css)' : w === 'translate' ? 'Ren’Py translations (left out)' : w === 'screen' ? 'screens (left out: Emaki has its own)' : `${w} blocks (left out)`);
+        count(w === 'style' ? 'styles (left out: see theme.css)' : w === 'translate' ? 'translate blocks (in lang/: see Translations)' : w === 'screen' ? 'screens (left out: Emaki has its own)' : `${w} blocks (left out)`);
         comment(0, flatten([l]));
       } else skip(0, l, 'a statement outside any label');
     }
@@ -1021,6 +1047,7 @@ export function convertRenpy(files: RpyFile[], assets: Assets): Converted {
       const vn = `scripts/${f.path.replace(/\.rpy$/i, '')}.vn`;
       outFiles[vn] = out.join('\n').replace(/\n+$/, '') + '\n';
       sources[vn] = f.path;
+      for (const x of fileSays) says.push({ vn, ...x });
     }
   }
 
@@ -1057,7 +1084,7 @@ export function convertRenpy(files: RpyFile[], assets: Assets): Converted {
   return {
     story: [...head, ...decl].join('\n').replace(/\n+$/, '') + '\n',
     files: outFiles, sources, images: [...images.values()], issues, counts,
-    canvas, title: t,
+    canvas, title: t, says,
   };
 }
 
