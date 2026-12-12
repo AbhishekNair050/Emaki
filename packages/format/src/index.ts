@@ -15,4 +15,5 @@ export * from './i18n.ts';
 export * from './screens.ts';
 export * from './plugins.ts';
 export * from './layers.ts';
+export { ENGINE_VERSION, compareVersions, parseVersion } from './version.ts';
 export type { CompileOptions } from './compiler.ts';

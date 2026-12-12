@@ -18,6 +18,7 @@ import { KEY_ACTIONS, REPLACEABLE_SCREENS, compileScreens, parseCanvas, saveSlot
 import { compileLayerProps, type Grade, type LayerPropsSource } from './layers.ts';
 import { parseMarkup, type Span } from './markup.ts';
 import { parse, type ParseResult } from './parser.ts';
+import { compareVersions, ENGINE_VERSION, parseVersion } from './version.ts';
 
 export const TRANSITIONS = ['fade', 'dissolve', 'move', 'wipe', 'none'];
 export const POSITIONS = ['left', 'center', 'right'];
@@ -786,6 +787,13 @@ export function compileProgram(program: Program, opts: CompileOptions = {}): { s
   }
   if (meta.orientation !== undefined && !(ORIENTATIONS as readonly string[]).includes(meta.orientation.trim())) {
     warn(1, 'bad-orientation', `'orientation: ${meta.orientation}' should be 'landscape', 'portrait' or 'any'`);
+  }
+  if (meta.emaki !== undefined) {
+    const made = parseVersion(meta.emaki);
+    if (!made) warn(1, 'bad-emaki-version', `'emaki: ${meta.emaki}' should be the version of Emaki the game is made with, like ${ENGINE_VERSION}`);
+    else if (compareVersions(made, parseVersion(ENGINE_VERSION)!) > 0) {
+      warn(1, 'newer-emaki', `This game is made with Emaki ${meta.emaki.trim()}, which is newer than this one (${ENGINE_VERSION}): update Emaki, or parts of the game may not work`);
+    }
   }
 
   // --- Extras: replayable scenes -----------------------------------------
