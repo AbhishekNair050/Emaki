@@ -44,7 +44,7 @@ The first public version. Everything below is new.
 - Games record the Emaki they're made with (D-075): `emaki: 0.1.0` in the header, written by `emaki new` and the Ren'Py importer and shown in the launcher. Opening a game made with a newer Emaki warns about it, and builds record their engine version in `game.json`.
 - Exporting a game while its editor or player is open works on Windows: the dev servers no longer watch the `export` folder, which kept it open so the next export couldn't replace it.
 - The editor, dev server and launcher listen only on this computer and refuse requests from other sites, including through DNS rebinding (requests are only answered for localhost or an IP address; Vite's `server.allowedHosts` adds names).
-- The editor's game pane keeps the game's own shape however narrow it gets; **Phone** previews it in a phone's screen, upright or, for landscape games, sideways.
+- The editor's game pane keeps the game's own shape however narrow it gets; **Phone** previews it on a phone or tablet at that device's real size (presets or a custom size, scaled to fit), with **Rotate** for games that run either way; landscape- and portrait-only games are shown the way their apps are locked.
 
 ### Plugins
 - Game plugins in `plugins/<name>/` (a `plugin.json` manifest and JavaScript): commands (effects, lasting effects that survive saves and rollback, and commands the story waits on with a result), screen elements, functions in expressions, and events. The compiler, editor and VS Code check every use against the manifest.
