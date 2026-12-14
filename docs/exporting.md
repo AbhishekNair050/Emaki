@@ -62,7 +62,7 @@ A picture made smaller is still drawn at its old size: where the player sizes a 
 
 Results are kept in `export/.compress-cache`, so a second export converts only the files that changed. Delete that folder to start over.
 
-Sound and movies need ffmpeg. Emaki Studio comes with it (6.1.1, from www.gyan.dev; GPL v3, see `vendor/ffmpeg` in the install folder). From the repository, install [ffmpeg](https://ffmpeg.org/download.html) built with libopus and libx264 (the usual Windows, macOS and Linux builds are) and put it on the PATH, or set `FFMPEG_PATH` to the `ffmpeg` program; `FFMPEG_PATH` also replaces the Studio's own. Without it, sound and movies are skipped and the launcher says why. Older Safari and iOS versions can't play `.ogg` files at all; check on the oldest iPhone you support before compressing sound for an iOS export.
+Sound and movies need ffmpeg. The released Emaki Studio installer doesn't include it: install it as below. A Studio you build yourself without `--without-ffmpeg` bundles ffmpeg 6.1.1 (from www.gyan.dev; GPL v3, see `vendor/ffmpeg` in the install folder). From the repository, install [ffmpeg](https://ffmpeg.org/download.html) built with libopus and libx264 (the usual Windows, macOS and Linux builds are) and put it on the PATH, or set `FFMPEG_PATH` to the `ffmpeg` program; `FFMPEG_PATH` also replaces the Studio's own. Without it, sound and movies are skipped and the launcher says why. Older Safari and iOS versions can't play `.ogg` files at all; check on the oldest iPhone you support before compressing sound for an iOS export.
 
 From the command line, `--images`, `--audio` and `--video` replace the game's setting for that export (`off` turns one off):
 
