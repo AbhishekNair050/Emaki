@@ -30,6 +30,7 @@ import { Flowchart, type Colouring, type Measure } from './flowchart.ts';
 import { Inspector, type SceneCard } from './inspector.ts';
 import { sceneStats, type SceneStats } from './scene-stats.ts';
 import { StageTools, type StageChange } from './stage-tools.ts';
+import { PhonePreview } from './phone.ts';
 import { Timeline } from './timeline.ts';
 import { ScriptPane } from './script/script-pane.ts';
 import { StorySync, type SaveStatus, type StoryText } from './sync.ts';
@@ -50,9 +51,6 @@ const SPLIT_KEY = 'emaki-editor:script-width';
 const WORKSPACE_KEY = 'emaki-editor:workspace';
 const INSPECTOR_KEY = 'emaki-editor:inspector';
 const ROUTE_KEY = 'emaki-editor:route';
-const PHONE_KEY = 'emaki-editor:phone';
-/** A phone's screen, long side over short side (most are 19.5:9 to 20:9). */
-const PHONE_ASPECT = 19.5 / 9;
 /** How long typing pauses before the panels (inspector, timeline) catch up with the cursor's line. */
 const PANELS_TYPING_DELAY_MS = 300;
 /** How long the cursor rests before the inspector is drawn again (a held arrow key moves it every 30 ms). */
@@ -420,29 +418,13 @@ async function main(): Promise<void> {
     changed: (tag, change) => restage(tag, change),
   });
 
-  // Phone: the game in a phone's screen, upright, or sideways for a landscape game, as the phone app shows it.
-  // Off, the game keeps its own shape however narrow the pane is.
-  let phone = false;
-  try { phone = localStorage.getItem(PHONE_KEY) === 'on'; } catch { /* storage unavailable */ }
-  const phoneButton = $<HTMLButtonElement>('#phone-preview');
-  function fitGameFrame(placeTools = true): void {
-    const sideways = story ? gameOrientation(story.meta) === 'landscape' : false;
+  // Phone: the game on a device's screen (its real CSS size, scaled to fit), upright or sideways as its app
+  // runs. Off, the game keeps its own shape however narrow the pane is.
+  const phonePreview = new PhonePreview(playerHost, gameFrame, $<HTMLButtonElement>('#phone-preview'), () => stageTools.update());
+  function fitGameFrame(): void {
     const aspect = (story?.meta.aspect ? parseAspect(story.meta.aspect) : null) ?? 16 / 9;
-    gameFrame.classList.toggle('phone', phone);
-    gameFrame.style.setProperty('--frame-aspect', String(phone ? (sideways ? PHONE_ASPECT : 1 / PHONE_ASPECT) : aspect));
-    phoneButton.setAttribute('aria-pressed', String(phone));
-    phoneButton.title = phone
-      ? 'Back to the game at its own shape'
-      : `Show the game as a phone shows it (${sideways ? 'sideways: this game is landscape' : 'held upright'})`;
-    if (placeTools) stageTools.update();
+    phonePreview.setGame(story ? gameOrientation(story.meta) : 'any', aspect);
   }
-  phoneButton.addEventListener('click', () => {
-    phone = !phone;
-    try { localStorage.setItem(PHONE_KEY, phone ? 'on' : 'off'); } catch { /* storage unavailable */ }
-    fitGameFrame();
-  });
-  // Set up before the rest of the editor (and before any game): nothing on stage to frame yet.
-  fitGameFrame(false);
 
   /** The `show` that put a character on stage: the nearest one above the game's line, in the same scene. */
   function showLineOf(tag: string): { n: number; text: string } | null {

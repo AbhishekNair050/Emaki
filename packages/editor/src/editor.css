@@ -236,6 +236,14 @@ body.inspector-hidden .workspace > .inspector-host { display: none; }
 .game-note { color: var(--warn); text-transform: none; letter-spacing: 0; font-weight: 400; }
 .game-head h2 { margin: 0; font: inherit; }
 .editor .game-head .pane-toggle { margin-left: auto; padding: 2px 9px; font-size: 11.5px; text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--muted); }
+.game-head { flex-wrap: wrap; row-gap: 4px; }
+.phone-options { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.phone-options[hidden], .phone-custom[hidden] { display: none; }
+.editor .game-head .phone-options .pane-toggle { margin-left: 0; display: inline-flex; align-items: center; gap: 4px; }
+.editor .phone-options select, .editor .phone-options input { background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 1px 4px; font-size: 11.5px; }
+.phone-custom { display: inline-flex; align-items: center; gap: 3px; }
+.editor .phone-custom input { width: 5em; }
+.phone-size { font: 11px var(--code-font); color: var(--muted); white-space: nowrap; }
 .editor .game-head .pane-toggle[aria-pressed='true'] { border-color: var(--blue); color: var(--text); background: color-mix(in srgb, var(--blue) 14%, var(--panel-bg)); }
 .cm-host { flex: 1; min-height: 0; }
 .file-head label { font-weight: 600; }
@@ -263,7 +271,7 @@ body.inspector-hidden .workspace > .inspector-host { display: none; }
 /*
  * The player's host, in the game's own shape (--frame-aspect, set from the header), so a narrow pane shows
  * the game smaller instead of switching to the layout for phones held upright. With Phone on, it's a
- * phone's screen instead: upright, or sideways for a landscape game, as the phone app would be.
+ * device's screen instead (see phone.ts): upright or sideways, as the phone app would be.
  */
 .game-frame {
   position: relative;
@@ -272,9 +280,14 @@ body.inspector-hidden .workspace > .inspector-host { display: none; }
   width: min(100cqw, calc(100cqh * var(--frame-aspect, 16 / 9)));
   aspect-ratio: var(--frame-aspect, 16 / 9);
 }
+/* A device's screen at its own CSS size (width and height set by PhonePreview), scaled to fit the pane. */
 .game-frame.phone {
   --bezel: 10px;
-  width: min(calc(100cqw - 2 * var(--bezel) - 24px), calc((100cqh - 2 * var(--bezel) - 24px) * var(--frame-aspect)));
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  aspect-ratio: auto;
+  transform: translate(-50%, -50%) scale(var(--phone-scale, 1));
   border-radius: 26px;
   overflow: hidden;
   background: #000;
