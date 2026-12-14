@@ -1,6 +1,6 @@
 {
   "name": "@emaki/editor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Emaki's web editor: the script, a flowchart of the story and the running game, side by side.",
   "license": "MPL-2.0",
   "type": "module",
@@ -16,10 +16,10 @@
     "@codemirror/search": "^6.7.2",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.43.15",
-    "@emaki/format": "0.1.0",
-    "@emaki/language": "0.1.0",
-    "@emaki/player-web": "0.1.0",
-    "@emaki/runtime": "0.1.0",
+    "@emaki/format": "0.2.0",
+    "@emaki/language": "0.2.0",
+    "@emaki/player-web": "0.2.0",
+    "@emaki/runtime": "0.2.0",
     "@lezer/highlight": "^1.2.5",
     "codemirror": "^6.0.2"
   }

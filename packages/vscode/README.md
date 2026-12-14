@@ -20,8 +20,8 @@ Not on the Marketplace yet. From the repository root:
 ```sh
 npm install
 npm run build:vscode                 # bundles to packages/vscode/dist/extension.cjs
-npm run package -w emaki-vscode      # makes emaki-vscode-0.1.0.vsix
-code --install-extension packages/vscode/emaki-vscode-0.1.0.vsix
+npm run package -w emaki-vscode      # makes emaki-vscode-0.2.0.vsix
+code --install-extension packages/vscode/emaki-vscode-0.2.0.vsix
 ```
 
 To try changes without installing, open `packages/vscode` in VS Code and press F5 (Run Extension).

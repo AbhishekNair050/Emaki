@@ -4,6 +4,18 @@ Notable changes to Emaki. The format follows [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
+### Added
+- The Ren'Py importer brings translations along (D-074): each language in `game/tl/` becomes a `lang/*.po` file, matched line by line, with menu choices, names and other strings, and pictures or other files under `tl/<language>/` become that language's version of the file. Languages it can't name are listed in the report.
+- Games record the Emaki they're made with (D-075): `emaki: 0.2.0` in the header, written by `emaki new` and the Ren'Py importer and shown in the launcher. Opening a game made with a newer Emaki warns about it, and builds record their engine version in `game.json`.
+- The editor's **Phone** preview shows a game on a phone or tablet at that device's real size: six presets or a custom size, scaled to fit the pane. **Rotate** turns games that run either way; landscape- and portrait-only games are shown the way their apps are locked.
+
+### Fixed
+- The docs said the Emaki Studio installer comes with ffmpeg. The released installer doesn't: sound, voice and movie compression use an ffmpeg installed separately.
+
+## [0.1.0] - 2026-11-22
+
 The first public version. Everything below is new.
 
 ### Writing
@@ -33,7 +45,7 @@ The first public version. Everything below is new.
 - Pictures and movies with a version per language (`cg/sign.fr.png`); devices matched by language and script.
 
 ### Tools
-- Import a Ren'Py project as a new game (D-072): `emaki import renpy <project> <new folder>`, or **Import from Ren'Py…** in the launcher. Characters, pictures (composites made into single pictures), sound, variables, labels, dialogue, menus, conditions and transitions convert; pictures keep the game's positions; the rest stays as `# renpy:` comments, listed in `import-report.md`, and the new game always compiles. Translations in `game/tl/` become `lang/*.po` files, with translated pictures (D-074). See [docs/importing-from-renpy.md](docs/importing-from-renpy.md).
+- Import a Ren'Py project as a new game (D-072): `emaki import renpy <project> <new folder>`, or **Import from Ren'Py…** in the launcher. Characters, pictures (composites made into single pictures), sound, variables, labels, dialogue, menus, conditions and transitions convert; pictures keep the game's positions; the rest stays as `# renpy:` comments, listed in `import-report.md`, and the new game always compiles. See [docs/importing-from-renpy.md](docs/importing-from-renpy.md).
 - A local project launcher (`npm run launch`) in the editor's look: recent projects with their pictures, each project's size and problems (worked out in the background), create/open games with a folder browser, the editor opened in a chosen workspace, player sessions, and web/desktop/Android/iOS exports with build output. Direct `emaki edit <game>` and `emaki play <game>` commands also accept a game folder without environment variables.
 - Emaki Studio (`npm run studio`, D-068): the launcher, editor and player in desktop windows, with the system's folder picker, exports run on the app's own Node, and links to other sites opened in the browser. `npm run build:studio` makes an unsigned Windows installer (current user, about 135 MB) that needs no Node or git installed.
 - The web editor (`npm run edit`): script, live game and flowchart linked together, visual scene editing written back as clean text, an asset browser with drag and drop, autosave with conflict detection.
@@ -41,10 +53,9 @@ The first public version. Everything below is new.
 - The VS Code extension: highlighting, errors as you type, completion, go to definition, references, hover, outline, formatting, and play from the cursor's line.
 - The dev server with live reload at the same line, a story map for jumping anywhere and testing routes, and previews from any line with chosen variables.
 - The CLI: `new`, `check`, `fmt`, `graph`, `build`, `strings`, `voices`, `export`.
-- Games record the Emaki they're made with (D-075): `emaki: 0.1.0` in the header, written by `emaki new` and the Ren'Py importer and shown in the launcher. Opening a game made with a newer Emaki warns about it, and builds record their engine version in `game.json`.
 - Exporting a game while its editor or player is open works on Windows: the dev servers no longer watch the `export` folder, which kept it open so the next export couldn't replace it.
 - The editor, dev server and launcher listen only on this computer and refuse requests from other sites, including through DNS rebinding (requests are only answered for localhost or an IP address; Vite's `server.allowedHosts` adds names).
-- The editor's game pane keeps the game's own shape however narrow it gets; **Phone** previews it on a phone or tablet at that device's real size (presets or a custom size, scaled to fit), with **Rotate** for games that run either way; landscape- and portrait-only games are shown the way their apps are locked.
+- The editor's game pane keeps the game's own shape however narrow it gets; **Phone** previews it in a phone's screen, upright or, for landscape games, sideways.
 
 ### Plugins
 - Game plugins in `plugins/<name>/` (a `plugin.json` manifest and JavaScript): commands (effects, lasting effects that survive saves and rollback, and commands the story waits on with a result), screen elements, functions in expressions, and events. The compiler, editor and VS Code check every use against the manifest.
@@ -59,7 +70,7 @@ The first public version. Everything below is new.
 - Desktop windows open in the game's shape (`aspect:`): 960×720 for a 4:3 game instead of 1280×720 with black bars at the sides, in both the Electron and WebView2 shells.
 - Windows x64 games export with a small WebView2 player by default (D-067): about 5 MB instead of about 300 MB, with the game's files in an encrypted, tamper-checked pack. It behaves like the Electron app (window size, full screen, display scaling, one copy at a time) and imports saves from an earlier Electron release. Steam games and other systems use Electron; `--shell electron|webview2` chooses.
 - Smaller exports (D-070): pictures to WebP (lossless or a quality), sound to Opus and movies to H.264, each chosen in the launcher's Export card (saved in the game's `export.json`) or with `--images`, `--audio` and `--video`. Off unless turned on; only the export's copy changes, files that wouldn't shrink stay as they are, and conversions are cached between exports.
-- Compression (D-071): voices get a bitrate of their own (`voice`, `--voice`), pictures bigger than the game's screen can be made smaller (`shrink`, `--shrink`) and are still drawn at their size, and the launcher shows about how big the export will be before it runs. Emaki Studio comes with ffmpeg, so sound and movies compress without installing anything; ffprobe is no longer needed.
+- Compression (D-071): voices get a bitrate of their own (`voice`, `--voice`), pictures bigger than the game's screen can be made smaller (`shrink`, `--shrink`) and are still drawn at their size, and the launcher shows about how big the export will be before it runs. A Studio built from source can bundle ffmpeg (the released installer uses one installed separately); ffprobe is no longer needed.
 
 ### Examples
 - *The Keeper of Gullwing Point*, a short original story with three endings, two replayable scenes and a music room.

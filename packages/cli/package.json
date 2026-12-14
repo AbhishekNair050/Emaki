@@ -1,6 +1,6 @@
 {
   "name": "@emaki/cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Emaki project launcher and command line tools.",
   "license": "MPL-2.0",
   "type": "module",
@@ -11,11 +11,11 @@
     "./launcher": "./src/launcher.ts"
   },
   "dependencies": {
-    "@emaki/desktop": "0.1.0",
-    "@emaki/editor": "0.1.0",
-    "@emaki/format": "0.1.0",
-    "@emaki/mobile": "0.1.0",
-    "@emaki/player-web": "0.1.0",
+    "@emaki/desktop": "0.2.0",
+    "@emaki/editor": "0.2.0",
+    "@emaki/format": "0.2.0",
+    "@emaki/mobile": "0.2.0",
+    "@emaki/player-web": "0.2.0",
     "sharp": "^0.35.5"
   }
 }

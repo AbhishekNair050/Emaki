@@ -1,9 +1,9 @@
 /**
  * Which Emaki a game is made with (D-075). `emaki new` and the importers write this version into a new game's header
- * (`emaki: 0.1.0`), builds record it in game.json, and the compiler warns when a game asks for a newer Emaki than
+ * (`emaki: 0.2.0`), builds record it in game.json, and the compiler warns when a game asks for a newer Emaki than
  * the one opening it. It's the engine packages' version: a test keeps them the same.
  */
-export const ENGINE_VERSION = '0.1.0';
+export const ENGINE_VERSION = '0.2.0';
 
 /** `0.1.0` or `0.1` as numbers, or null when it isn't a version. */
 export function parseVersion(v: string): [number, number, number] | null {

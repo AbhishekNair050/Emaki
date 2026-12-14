@@ -1,6 +1,6 @@
 {
   "name": "@emaki/runtime",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Headless Emaki story VM: runs compiled stories, rollback, save/load.",
   "license": "MPL-2.0",
   "type": "module",
@@ -8,6 +8,6 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@emaki/format": "0.1.0"
+    "@emaki/format": "0.2.0"
   }
 }

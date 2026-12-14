@@ -47,11 +47,11 @@ Other commands:
 
 ## Release Emaki Studio for Windows
 
-Set the release version in `packages/studio/package.json` and update the lockfile if the version changes. Merge the release commit, then push an annotated tag matching that version. For Studio 0.1.0:
+Set the release version in `packages/studio/package.json` and update the lockfile if the version changes. Merge the release commit, then push an annotated tag matching that version. For Studio 0.2.0:
 
 ```sh
-git tag -a studio-v0.1.0 -m "Emaki Studio 0.1.0"
-git push origin studio-v0.1.0
+git tag -a studio-v0.2.0 -m "Emaki Studio 0.2.0"
+git push origin studio-v0.2.0
 ```
 
 The [Studio release workflow](.github/workflows/studio-release.yml) runs on Studio version tags. It builds and smoke-tests the Windows x64 installer, then publishes it to GitHub Releases. Its release notes come from [.github/studio-release-notes.md](.github/studio-release-notes.md).

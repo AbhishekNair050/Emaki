@@ -1,3 +1,11 @@
+## What's new in 0.2.0
+
+- **Ren'Py translations come along with the import.** Each language in `game/tl/` becomes a translation in the new game, line by line, along with translated menus, names and pictures.
+- **Phone and tablet sizes in the editor.** The Phone preview shows your game at a real device's size (presets or your own), and **Rotate** turns games that run either way.
+- **Games record the Emaki they're made with.** New and imported games get `emaki: 0.2.0` in their header, and opening a game made with a newer Emaki warns about it.
+
+Projects made with 0.1.0 open as they are. The full list is in the [changelog](https://github.com/AbhishekNair050/Emaki/blob/main/CHANGELOG.md).
+
 ## Windows x64
 
 Download the `Emaki-Studio-Setup-*.exe` asset below and run it to install **Emaki Studio** for your account. The installer is unsigned, so Windows may show a SmartScreen warning.
