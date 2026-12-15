@@ -85,7 +85,7 @@ Emaki is young (0.x). It's been used to write the demo and to port two complete 
 - The script language and the compiled format may still change before 1.0. Changes are logged in [Decisions](docs/decisions.md).
 - The VS Code extension installs [from source](packages/vscode/README.md#install-from-source).
 - Desktop export is tested on Windows. macOS and Linux apps are built the same way but haven't been tried on those systems yet, and macOS apps need signing before others can open them without warnings.
-- Steam support (achievements, overlay) and the Android APK build are written but not yet tested against real Steam or on a device. iOS projects need a Mac to build.
+- Android builds have been tested with two games on a real phone. Steam support (achievements, overlay) is written but not yet tested against real Steam. iOS projects need a Mac to build.
 - Live2D and Spine characters and plural forms in translations are currently unsupported.
 
 Found a bug, or something you need for your game? [Open an issue](https://github.com/AbhishekNair050/Emaki/issues).
